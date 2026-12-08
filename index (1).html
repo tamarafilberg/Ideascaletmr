@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ИИ-поддержка первичной фильтрации инновационных идей</title>
+<style>
+:root{--bg:#f5f7fb;--card:#fff;--ink:#172033;--muted:#5b6578;--accent:#2563eb;--line:#e3e8ef}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+header{background:linear-gradient(135deg,#0b1f3a,#123b6d 60%,#0f766e);color:#fff;padding:60px 20px}
+.wrap{max-width:1000px;margin:auto;padding:0 20px}
+.badge{display:inline-block;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);padding:6px 14px;border-radius:999px;font-size:13px;text-transform:uppercase;letter-spacing:1px}
+h1{font-size:34px;line-height:1.2;margin:16px 0}
+.lead{max-width:760px;color:rgba(255,255,255,.9)}
+nav{position:sticky;top:0;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line);z-index:10}
+nav .wrap{display:flex;gap:6px;overflow-x:auto;padding:12px 20px}
+nav a{color:var(--muted);text-decoration:none;padding:8px 12px;border-radius:8px;white-space:nowrap;font-size:14px}
+nav a:hover{background:#eef3ff;color:var(--accent)}
+main{padding:35px 0 60px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px;margin:18px 0}
+h2{margin:0 0 12px;color:#10233f}
+h3{margin:18px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px;background:#fbfcff}
+.card b{display:block;margin-bottom:6px}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px}
+th,td{border:1px solid var(--line);padding:10px;text-align:left;vertical-align:top}
+th{background:#eef3ff}
+.note{border-left:4px solid var(--accent);background:#eff5ff;padding:13px;border-radius:0 8px 8px 0}
+.warn{border-left:4px solid #b45309;background:#fff7ed;padding:13px;border-radius:0 8px 8px 0}
+ul,ol{padding-left:22px;margin:0 0 12px}
+li{margin:5px 0}
+label{display:block;font-weight:bold;margin:12px 0 6px}
+textarea,input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-family:inherit;font-size:15px;background:#fff}
+textarea{min-height:110px;resize:vertical}
+.buttons{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+button{border:0;border-radius:10px;padding:12px 20px;font-size:15px;cursor:pointer;font-weight:bold}
+.primary{background:var(--accent);color:#fff}
+.secondary{background:#eef2f7;color:#172033}
+button:hover{opacity:.9}
+.result{margin-top:16px;padding:16px;border-radius:12px;display:none}
+.ok{background:#ecfdf5;border:1px solid #10b981}
+.warn-result{background:#fff7ed;border:1px solid #f59e0b}
+.no{background:#f1f5f9;border:1px solid #94a3b8}
+footer{padding:25px 0 45px;text-align:center;color:var(--muted);font-size:14px}
+@media(max-width:600px){h1{font-size:26px}section{padding:20px}}
+</style>
+</head>
+<body>
+
+<header>
+<div class="wrap">
+<span class="badge">Исследовательский проект</span>
+<h1>ИИ-поддержка первичной фильтрации инновационных идей</h1>
+<p class="lead">Проверка предупреждений Potential Duplicate и объяснений Compare в IdeaScale на 20 русскоязычных парах идей об университетской библиотеке.</p>
+</div>
+</header>
+
+<nav><div class="wrap">
+<a href="#check">Проверка идей</a>
+<a href="#about">О проекте</a>
+<a href="#criterion">Критерий</a>
+<a href="#dataset">Набор</a>
+<a href="#protocol">Протокол</a>
+<a href="#metrics">Показатели</a>
+<a href="#status">Статус</a>
+<a href="#sources">Источники</a>
+</div></nav>
+
+<main><div class="wrap">
+
+<section id="check">
+<h2>Проверка двух идей</h2>
+<p>Введите название и краткое описание двух идей. Сервис выполнит предварительную локальную оценку текстового сходства по правилу эквивалентности из исследования.</p>
+
+<label for="ideaA">Идея A: название и описание</label>
+<textarea id="ideaA" placeholder="Например: Установить розетки возле читальных столов в библиотеке."></textarea>
+
+<label for="ideaB">Идея B: название и описание</label>
+<textarea id="ideaB" placeholder="Например: Разместить зарядные шкафчики для ноутбуков и телефонов в читальном зале."></textarea>
+
+<div class="buttons">
+<button class="primary" onclick="checkIdeas()">Проверить соответствие</button>
+<button class="secondary" onclick="clearFields()">Очистить поля</button>
+</div>
+
+<div id="result" class="result"></div>
+<p class="muted" style="color:#5b6578;font-size:14px;margin-top:12px">Это демонстрационная локальная проверка, а не фактический запрос к IdeaScale. Для исследовательских выводов требуется протокол и журнал испытаний.</p>
+</section>
+
+<section id="about">
+<h2>О проекте</h2>
+<p>Первичный отбор инновационных предложений связан с ограниченностью внимания экспертов. Однако выявление похожего содержания не означает, что идеи обязательно нужно объединять: необходимо оценить предмет и последствия предлагаемого решения.</p>
+<p>Проект предлагает воспроизводимую процедуру оценки того, насколько предупреждения IdeaScale и тексты Compare соответствуют заранее определённому критерию эквивалентности управленческих мер.</p>
+<div class="grid">
+<div class="card"><b>Цель</b>Оценить, насколько сигналы IdeaScale соответствуют авторскому критерию эквивалентности инновационных мер.</div>
+<div class="card"><b>Исследовательский вопрос</b>Как предупреждения и Compare соотносятся с различием между повтором меры и самостоятельным решением общей проблемы?</div>
+<div class="card"><b>Гипотеза</b>Дословные и смысловые повторы должны обнаруживаться чаще, чем несвязанные пары; для близких самостоятельных мер возможны сигналы без эквивалентности решений.</div>
+</div>
+</section>
+
+<section id="criterion">
+<h2>Критерий эквивалентности</h2>
+<p>Идеи сопоставляются по пяти признакам: проблеме, действию, объекту воздействия, механизму реализации и существенным условиям.</p>
+<p>Две формулировки считаются эквивалентными, если совпадают предлагаемая мера и её существенный механизм. Совпадение проблемы само по себе недостаточно.</p>
+<table>
+<tr><th>Категория</th><th>Эталон</th><th>Критерий</th><th>Пар</th></tr>
+<tr><td><b>D</b></td><td>1</td><td>Идентичная или почти дословная мера</td><td>4</td></tr>
+<tr><td><b>S</b></td><td>1</td><td>Та же мера, существенно иная формулировка</td><td>4</td></tr>
+<tr><td><b>H</b></td><td>0</td><td>Одна проблема, разные действия или механизмы</td><td>8</td></tr>
+<tr><td><b>N</b></td><td>0</td><td>Разные проблемы и самостоятельные меры</td><td>4</td></tr>
+</table>
+<div class="note"><b>Пример:</b> «розетки у столов» и «зарядные шкафчики» отвечают на общую потребность в зарядке устройств, но различаются по механизму. Предупреждение о сходстве может быть полезным, однако относительно эталона эквивалентности такая пара относится к категории H.</div>
+</section>
+
+<section id="dataset">
+<h2>Диагностический набор</h2>
+<p>Набор включает 20 целенаправленно сформированных русскоязычных пар идей об университетской библиотеке: 8 положительных и 12 отрицательных. Восемь отрицательных пар образуют пограничную категорию H — близкие, но самостоятельные решения.</p>
+<ul>
+<li><b>D — 4 пары:</b> дословные или почти дословные повторы.</li>
+<li><b>S — 4 пары:</b> та же мера в существенно иной формулировке.</li>
+<li><b>H — 8 пар:</b> одна проблема, но разные действия или механизмы.</li>
+<li><b>N — 4 пары:</b> разные проблемы и самостоятельные меры.</li>
+</ul>
+</section>
+
+<section id="protocol">
+<h2>Протокол проверки</h2>
+<ol>
+<li>Публикуется целевая идея A в пустой тестовой кампании.</li>
+<li>Вводится полное название и описание идеи B.</li>
+<li>Фиксируется, появилась ли ссылка на идею A в предупреждении Potential Duplicate.</li>
+<li>Проверяется Compare именно для пары A–B.</li>
+<li>Оценивается первое полученное объяснение Compare.</li>
+</ol>
+<p>Предварительное окно наблюдения — до 60 секунд. Окончательная длительность определяется после пилота D01/H09.</p>
+</section>
+
+<section id="metrics">
+<h2>Показатели оценки</h2>
+<table>
+<tr><th>Показатель</th><th>Формула</th><th>Смысл</th></tr>
+<tr><td>Recall(D)</td><td>TP(D) / n(D)</td><td>Доля обнаруженных дословных повторов</td></tr>
+<tr><td>Recall(S)</td><td>TP(S) / n(S)</td><td>Доля обнаруженных смысловых повторов</td></tr>
+<tr><td>FPR(H)</td><td>FP(H) / n(H)</td><td>Доля ложных сигналов для близких самостоятельных мер</td></tr>
+<tr><td>FPR(N)</td><td>FP(N) / n(N)</td><td>Доля ложных сигналов для несвязанных пар</td></tr>
+<tr><td>Precision</td><td>TP / (TP + FP)</td><td>Доля верных сигналов среди положительных</td></tr>
+</table>
+</section>
+
+<section id="status">
+<h2>Фактический статус</h2>
+<div class="warn"><b>Важно:</b> на дату редакции 17.11.2026 фактические испытания IdeaScale не подтверждены. Не установлено количество валидных испытаний, а численные результаты не рассчитываются.</div>
+<p>Подготовлен проверяемый дизайн исследования, а не установленная эффективность IdeaScale. До проведения пилота и основной серии нельзя заявлять успешное обнаружение, качество объяснений или экономию рабочего времени модератора.</p>
+</section>
+
+<section id="sources">
+<h2>Источники</h2>
+<ol>
+<li>Kornish L. J., Hutchison-Krupat J. Research on Idea Generation and Selection. 2017.</li>
+<li>Sukhov A. et al. How experts screen ideas. 2021.</li>
+<li>Simic D., Leible S. Examining Idea Screening Through LLM-Based Similarity Detection. 2026.</li>
+<li>Gardner M. et al. Evaluating Models’ Local Decision Boundaries via Contrast Sets. 2020.</li>
+<li>Manning C. D. et al. Introduction to Information Retrieval. 2008.</li>
+<li>IdeaScale. Idea Duplicate Detection Tool.</li>
+<li>IdeaScale. Merge or Unmerge Ideas.</li>
+</ol>
+</section>
+
+</div></main>
+<footer>Исследовательский сайт по материалам статьи · IdeaScale · Первичная фильтрация инновационных идей</footer>
+
+<script>
+function normalize(text){
+  return text.toLowerCase().replace(/[^а-яёa-z0-9\s]/gi,' ').replace(/\s+/g,' ').trim();
+}
+function words(text){
+  const stop = new Set(['и','в','на','с','для','по','из','к','о','у','не','что','это','быть','или','а','но','как','при','от','до','за','the','a','of']);
+  return normalize(text).split(' ').filter(w=>w.length>2&&!stop.has(w));
+}
+function similarity(a,b){
+  const wa=words(a), wb=words(b);
+  if(!wa.length||!wb.length) return 0;
+  const setB=new Set(wb);
+  let shared=0;
+  wa.forEach(w=>{if(setB.has(w))shared++});
+  return Math.round(2*shared/(wa.length+wb.length)*100);
+}
+function checkIdeas(){
+  const a=document.getElementById('ideaA').value.trim();
+  const b=document.getElementById('ideaB').value.trim();
+  const box=document.getElementById('result');
+  box.style.display='block';
+  if(!a||!b){
+    box.className='result warn-result';
+    box.innerHTML='<b>Заполните оба поля.</b> Введите название и описание идеи A и идеи B.';
+    return;
+  }
+  const score=similarity(a,b);
+  let text;
+  if(score>=70){
+    box.className='result ok';
+    text='<b>Возможный повтор (D или S).</b> Текстовое сходство: '+score+'%. Идеи могут содержать одну и ту же меру, но окончательное решение требует проверки механизма реализации.';
+  } else if(score>=35){
+    box.className='result warn-result';
+    text='<b>Возможная связь, но не доказанная эквивалентность (H).</b> Текстовое сходство: '+score+'%. Идеи могут решать общую проблему разными действиями или механизмами.';
+  } else {
+    box.className='result no';
+    text='<b>Сходство не обнаружено (N).</b> Текстовое сходство: '+score+'%. Идеи, вероятно, относятся к разным проблемам или самостоятельным мерам.';
+  }
+  box.innerHTML=text+'<br><small>Проверка основана на сравнении ключевых слов и не заменяет экспертную оценку содержания идей.</small>';
+}
+function clearFields(){
+  document.getElementById('ideaA').value='';
+  document.getElementById('ideaB').value='';
+  const box=document.getElementById('result');
+  box.style.display='none';
+  box.innerHTML='';
+}
+</script>
+
+</body>
+</html>
